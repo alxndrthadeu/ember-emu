@@ -71,6 +71,18 @@ enum ControllerLayouts {
         chosen.covers.contains(type) ? chosen : BuiltInSkins.ember
     }
 
+    /// With a game controller in hand: no buttons, and the game as big as
+    /// the screen allows, whatever the skin or the device.
+    static func pictureOnly(in context: ControllerContext) -> SkinLayout {
+        let short: CGFloat = 414
+        let long = (short * context.screenAspect).rounded()
+        let size = context.portrait ? CGSize(width: short, height: long) : CGSize(width: long, height: short)
+        let ratio = max(context.gameAspect ?? 4 / 3, 0.5)
+        return SkinLayout(mappingSize: size, artwork: nil, items: [],
+                          screen: BuiltInSkins.fit(ratio, in: CGRect(origin: .zero, size: size)),
+                          extendedEdges: .zero, translucent: false)
+    }
+
     static func layout(for skin: Skin, in context: ControllerContext) -> SkinLayout {
         if skin.isBuiltIn {
             let phone = skin.layout(portrait: context.portrait) ?? BuiltInSkins.ember.layout(portrait: context.portrait)!

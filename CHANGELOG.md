@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ## [2.0.0] - Unreleased
 
 ### Fixed
+- The official RPG Maker RTP downloads can be imported as they come: Ember opens their Windows installer (Inno Setup: Setup.exe with Setup-1.bin), inside the .zip or as a folder. Before, the VX Ace RTP was refused as "not a game".
 - A background music without a valid file name (a number in its place) no longer stops some RPG Maker XP games after a battle: the map's music plays instead, and the session log tells where it came from. Resuming a save state no longer hides this error silently.
 - A backup left in Ember's folder (AirDrop, Finder, "Save to Files") was restored again every time the app came back, and two restores in the same minute could lose the copy of the saves it replaced. Each backup is now restored once and removed, and the replaced saves are always kept.
 - Restoring a backup with only the saves of a game that is not on this device no longer leaves an empty game behind; the saves wait in Backups.
@@ -26,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Resuming an RPG Maker VX game loads its areas.
 
 ### Added
+- Settings › Audio › "Play in silent mode": the game's sound plays even with the iPhone in silent mode. Off by default.
 - Ember for Mac: a library made for the desk, each game in its own window, Game menu with save states, speed, screenshots and restart (⌘R), settings, the game's panel (⌘I), keyboard and game controllers with each game's controls. English and Spanish too.
 - The iPhone as the Mac's controller: open the Mac tab on the iPhone and pick the game playing on the Mac. Big buttons in landscape, the keyboard and the game menu, with the iPhone's controls for that game. Works nearby without sharing a Wi-Fi network.
 - Send games and their saves from the iPhone to the Mac, nearby.
@@ -40,6 +42,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Settings › System reports: what iOS reports about Ember on this iPhone (crashes, hangs, heat, CPU, a daily summary), kept on the device and shared only if you choose.
 
 ### Changed
+- With a Bluetooth or USB controller connected, the on-screen buttons go away in portrait too, and the game takes the whole screen, on iPhone and on an open iPhone Duo (Settings › Hide buttons with a controller).
 - Save state pictures are written as JPEG, quicker on the game's thread.
 - Playing on the TV costs nothing until a browser opens the page, and frames are only encoded when a screen can take them.
 - Less work on the game's thread while playing: save files are watched in the background, the play history is written in the background, covers and save pictures are decoded once.

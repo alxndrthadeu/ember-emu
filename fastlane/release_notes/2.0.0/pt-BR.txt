@@ -1,5 +1,8 @@
 • Ember para Mac: sua estante no computador, cada jogo na própria janela, com teclado ou controle. Precisa do macOS 26 e de um Mac com chip da Apple.
 • O iPhone vira o controle do Mac: abra a aba Mac, escolha o jogo e jogue. Também dá para enviar jogos e saves para o Mac por perto.
+• Com um controle Bluetooth ou USB, os botões somem e o jogo ocupa a tela toda, em pé ou deitado.
+• O RTP oficial do RPG Maker VX Ace agora é importado direto do .zip baixado.
+• Novo ajuste para o som do jogo tocar com o iPhone no modo silencioso.
 • Saves no iCloud: os saves e estados de cada jogo vão para o iCloud assim que o jogo salva e voltam em outro aparelho com o mesmo jogo. Se mudarem nos dois, fica o mais recente e o outro vai para Backups.
 • Saves no iCloud de cada jogo: veja lado a lado o que está no iPhone e no iCloud, envie ou baixe à mão e escolha quais jogos sincronizam sozinhos.
 • Atualize um jogo sem perder nada: ao importar a versão nova de um jogo da estante, o Ember troca os arquivos e mantém saves, estados, capa e controles.

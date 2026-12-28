@@ -65,7 +65,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Controles")
                 } footer: {
-                    Text("A transparência vale para skins que permitem ver o jogo por trás dos botões. Com um controle de Xbox, PlayStation ou MFi conectado, os botões da tela somem na paisagem e a engrenagem fica num canto.")
+                    Text("A transparência vale para skins que permitem ver o jogo por trás dos botões. Com um controle de Xbox, PlayStation ou MFi conectado, os botões da tela somem, o jogo ocupa a tela toda e a engrenagem fica num canto.")
                 }
 
                 Section {
@@ -109,10 +109,12 @@ struct SettingsView: View {
                     Toggle("Som do jogo", isOn: $audio.soundOn)
                     Toggle("Tocar junto com outros apps", isOn: $audio.mixWithOthers)
                         .disabled(!audio.soundOn)
+                    Toggle("Tocar no modo silencioso", isOn: $audio.ignoresSilentMode)
+                        .disabled(!audio.soundOn)
                 } header: {
                     Text("Áudio")
                 } footer: {
-                    Text("Para ouvir sua música enquanto joga, desligue o som do jogo ou deixe tocar junto. Assim o Spotify, o Apple Music ou um podcast continuam tocando. Nesse modo, a chave de silêncio do iPhone também silencia o jogo.")
+                    Text("Para ouvir sua música enquanto joga, desligue o som do jogo ou deixe tocar junto. Assim o Spotify, o Apple Music ou um podcast continuam tocando. Com o iPhone no modo silencioso, o jogo só toca se “Tocar no modo silencioso” estiver ligado.")
                 }
 
                 Section {

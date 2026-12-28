@@ -27,6 +27,15 @@ final class GameAudio {
         }
     }
 
+    /// Play even with the iPhone in silent mode, like a video does. Off:
+    /// the game follows the silent switch, like most games.
+    var ignoresSilentMode = UserDefaults.standard.bool(forKey: "settings.playInSilentMode") {
+        didSet {
+            UserDefaults.standard.set(ignoresSilentMode, forKey: "settings.playInSilentMode")
+            configureSession()
+        }
+    }
+
     /// Whether other apps' audio plays on: asked for, or the game is
     /// silent anyway.
     var mixes: Bool { mixWithOthers || !soundOn }
@@ -34,11 +43,13 @@ final class GameAudio {
     private init() {}
 
     /// Before the engine starts: the audio session for the game.
-    /// Ambient mixes with other apps (and, like most games, follows the
-    /// silent switch); solo ambient stops other apps' audio.
+    /// Ambient mixes with other apps, solo ambient stops their audio, and
+    /// both follow the silent switch; playback sounds regardless of it.
     func configureSession() {
         let session = AVAudioSession.sharedInstance()
-        if mixes {
+        if ignoresSilentMode && soundOn {
+            try? session.setCategory(.playback, mode: .default, options: mixes ? [.mixWithOthers] : [])
+        } else if mixes {
             try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         } else {
             try? session.setCategory(.soloAmbient, mode: .default)

@@ -49,6 +49,38 @@
         }
       }
     },
+    "“%@” precisa do arquivo “%@”, que vem junto dele. Importe o .zip baixado ou a pasta inteira, sem separar os arquivos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” needs the file “%2$@” that comes with it. Import the downloaded .zip or the whole folder, without separating the files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” necesita el archivo “%2$@”, que viene con él. Importa el .zip descargado o la carpeta entera, sin separar los archivos."
+          }
+        }
+      }
+    },
+    "“%@” é um instalador do Windows que o Ember ainda não abre. Instale no computador e importe a pasta instalada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is a Windows installer Ember can't open yet. Install it on a computer and import the installed folder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” es un instalador de Windows que Ember todavía no abre. Instálalo en el ordenador e importa la carpeta instalada."
+          }
+        }
+      }
+    },
     "“%@” foi empacotado com o Enigma Virtual Box, que o Ember ainda não abre. Procure a versão em .zip do jogo, ou extraia no computador com o EnigmaVBUnpacker." : {
       "localizations" : {
         "en" : {
@@ -779,18 +811,18 @@
         }
       }
     },
-    "A transparência vale para skins que permitem ver o jogo por trás dos botões. Com um controle de Xbox, PlayStation ou MFi conectado, os botões da tela somem na paisagem e a engrenagem fica num canto." : {
+    "A transparência vale para skins que permitem ver o jogo por trás dos botões. Com um controle de Xbox, PlayStation ou MFi conectado, os botões da tela somem, o jogo ocupa a tela toda e a engrenagem fica num canto." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transparency applies to skins that let you see the game behind the buttons. With an Xbox, PlayStation or MFi controller connected, the on-screen buttons hide in landscape and the gear moves to a corner."
+            "value" : "Transparency applies to skins that let you see the game behind the buttons. With an Xbox, PlayStation or MFi controller connected, the on-screen buttons go away, the game takes the whole screen and the gear sits in a corner."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La transparencia vale para las skins que dejan ver el juego detrás de los botones. Con un mando de Xbox, PlayStation o MFi conectado, los botones de la pantalla se ocultan en horizontal y el engranaje queda en una esquina."
+            "value" : "La transparencia vale para skins que dejan ver el juego detrás de los botones. Con un mando de Xbox, PlayStation o MFi conectado, los botones de la pantalla desaparecen, el juego ocupa toda la pantalla y el engranaje queda en una esquina."
           }
         }
       }
@@ -8163,18 +8195,18 @@
         }
       }
     },
-    "Para ouvir sua música enquanto joga, desligue o som do jogo ou deixe tocar junto. Assim o Spotify, o Apple Music ou um podcast continuam tocando. Nesse modo, a chave de silêncio do iPhone também silencia o jogo." : {
+    "Para ouvir sua música enquanto joga, desligue o som do jogo ou deixe tocar junto. Assim o Spotify, o Apple Music ou um podcast continuam tocando. Com o iPhone no modo silencioso, o jogo só toca se “Tocar no modo silencioso” estiver ligado." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To listen to your music while playing, turn the game sound off or let it play alongside. Spotify, Apple Music or a podcast then keep playing. In that mode, the iPhone's silent switch also silences the game."
+            "value" : "To listen to your music while you play, turn the game sound off or let it play along. Spotify, Apple Music or a podcast keeps playing. With the iPhone in silent mode, the game only sounds if “Play in silent mode” is on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para escuchar tu música mientras juegas, apaga el sonido del juego o déjalo sonar junto. Así Spotify, Apple Music o un pódcast siguen sonando. En ese modo, el interruptor de silencio del iPhone también silencia el juego."
+            "value" : "Para escuchar tu música mientras juegas, apaga el sonido del juego o deja que suene a la vez. Así Spotify, Apple Music o un pódcast siguen sonando. Con el iPhone en modo silencio, el juego solo suena si “Sonar en modo silencio” está activado."
           }
         }
       }
@@ -10197,6 +10229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonar junto con otras apps"
+          }
+        }
+      }
+    },
+    "Tocar no modo silencioso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play in silent mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonar en modo silencio"
           }
         }
       }

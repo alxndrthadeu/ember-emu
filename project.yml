@@ -150,6 +150,7 @@ targets:
       - Ember/Library/GameStorage.swift
       - Ember/Import/GameImporter.swift
       - Ember/Import/ArchiveExtractor.swift
+      - Ember/Import/InnoSetup.swift
       - Ember/Import/RTPStore.swift
       - Ember/Import/GameUpdater.swift
       - Ember/Saves/SaveManager.swift

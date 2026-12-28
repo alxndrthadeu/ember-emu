@@ -17,8 +17,8 @@ enum AppSettings {
         set { defaults.set(newValue, forKey: "settings.landscapeOpacity") }
     }
 
-    /// Hide the on-screen buttons in landscape while a controller is
-    /// connected.
+    /// Hide the on-screen buttons while a controller is connected, and
+    /// give the whole screen to the game.
     static var hideControlsWithController: Bool {
         get { defaults.object(forKey: "settings.hideWithController") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "settings.hideWithController") }

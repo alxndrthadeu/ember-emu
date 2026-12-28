@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Ember
 
@@ -374,4 +375,136 @@ private final class Atomic: @unchecked Sendable {
     init(_ value: Int) { count = value }
     var value: Int { lock.withLock { count } }
     func add(_ n: Int) { lock.withLock { count += n } }
+}
+
+/// With a game controller connected the game takes the whole screen.
+final class PictureOnlyTests: XCTestCase {
+    private func layout(_ device: ControllerContext.Device, portrait: Bool, aspect: CGFloat, screen: CGFloat) -> SkinLayout {
+        ControllerLayouts.pictureOnly(in: ControllerContext(device: device, portrait: portrait, type: .classic2,
+                                                            gameAspect: aspect, screenAspect: screen))
+    }
+
+    func testPictureIsBiggerThanWithButtonsAndInsideTheScreen() throws {
+        let duo = ControllerContext.Device.duo(viewAspect: 1.46, partiallyOpen: false)
+        let screens: [(ControllerContext.Device, CGFloat)] = [(.phone, 2.17), (duo, 1.46)]
+        let aspects: [CGFloat] = [4 / 3, 1.46, 16 / 9]
+        for (device, screen) in screens {
+            for portrait in [true, false] {
+                for aspect in aspects {
+                    let alone = layout(device, portrait: portrait, aspect: aspect, screen: screen)
+                    let picture = try XCTUnwrap(alone.screen)
+                    XCTAssertTrue(alone.items.isEmpty)
+                    XCTAssertTrue(CGRect(origin: .zero, size: alone.mappingSize).insetBy(dx: -0.5, dy: -0.5).contains(picture))
+                    XCTAssertEqual(picture.width / picture.height, aspect, accuracy: 0.01)
+
+                    let context = ControllerContext(device: device, portrait: portrait, type: .classic2,
+                                                    gameAspect: aspect, screenAspect: screen)
+                    let buttons = ControllerLayouts.layout(for: BuiltInSkins.ember, in: context)
+                    let small = try XCTUnwrap(buttons.screen)
+                    XCTAssertGreaterThan(picture.width / alone.mappingSize.width, small.width / buttons.mappingSize.width)
+                }
+            }
+        }
+    }
+}
+
+/// A Windows installer made with Inno Setup, like the official RTPs:
+/// a tiny one put together here, with nothing compressed.
+final class InnoSetupTests: XCTestCase {
+    private var folder: URL!
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("Inno-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: folder) }
+
+    private func u32(_ value: Int) -> Data { withUnsafeBytes(of: UInt32(value).littleEndian) { Data($0) } }
+    private func u64(_ value: Int) -> Data { withUnsafeBytes(of: UInt64(value).littleEndian) { Data($0) } }
+    private func text(_ value: String) -> Data {
+        let data = value.data(using: .utf16LittleEndian)!
+        return u32(data.count) + data
+    }
+
+    private func crc(_ data: Data) -> Data {
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in data {
+            crc ^= UInt32(byte)
+            for _ in 0..<8 { crc = crc & 1 == 1 ? 0xEDB8_8320 ^ (crc >> 1) : crc >> 1 }
+        }
+        return u32(Int(~crc))
+    }
+
+    private func block(_ content: Data) -> Data {
+        var pieces = Data()
+        for start in stride(from: 0, to: content.count, by: 4096) {
+            let piece = content.subdata(in: start..<min(start + 4096, content.count))
+            pieces += crc(piece) + piece
+        }
+        let head = u32(pieces.count) + Data([0])
+        return crc(head) + head + pieces
+    }
+
+    /// Setup.exe and Setup-1.bin holding `files`.
+    private func makeInstaller(_ files: [(String, Data)], brokenHash: Bool = false) throws {
+        var names = Data(repeating: 0, count: 200), places = Data(), chunk = Data()
+        for (index, (path, content)) in files.enumerated() {
+            names += text("") + text(path) + Data(repeating: 0, count: 32 + 20) + u32(index) + u32(0) + u64(0)
+                + Data([0xFF, 0xFF, 0, 0, 0, 0, 0])
+            var hash = Data(Insecure.SHA1.hash(data: content))
+            if brokenHash { hash[0] ^= 1 }
+            places += u32(0) + u32(0) + u32(12) + u64(chunk.count) + u64(content.count) + u64(0) + hash
+                + Data(repeating: 0, count: 16 + 2)
+            chunk += content
+        }
+        // The chunk's size goes in every record that points at it.
+        for index in files.indices {
+            places.replaceSubrange(index * 74 + 28..<index * 74 + 36, with: u64(chunk.count))
+        }
+        let signature = Data("Inno Setup Setup Data (5.4.2) (u)".utf8)
+        let table = Data([0x72, 0x44, 0x6C, 0x50, 0x74, 0x53, 0xCD, 0xE6, 0xD7, 0x7B, 0x0B, 0x2A])
+            + u32(1) + u32(0) + u32(0) + u32(0) + u32(0) + u32(256) + u32(0) + u32(0)
+        let exe = Data("MZ".utf8) + Data(repeating: 0, count: 98) + table
+        try (exe + Data(repeating: 0, count: 256 - exe.count) + signature
+            + Data(repeating: 0, count: 64 - signature.count) + block(names) + block(places))
+            .write(to: folder.appendingPathComponent("Setup.exe"))
+        try (Data("idska32\u{1A}".utf8) + u32(0) + Data([0x7A, 0x6C, 0x62, 0x1A]) + chunk)
+            .write(to: folder.appendingPathComponent("Setup-1.bin"))
+    }
+
+    private let rtp: [(String, Data)] = [
+        ("{app}\\Graphics\\Battlebacks1\\Grassland.png", Data(repeating: 7, count: 70_000)),
+        ("{app}\\Audio\\BGM\\Battle1.ogg", Data("ogg".utf8)),
+    ]
+
+    func testUnpacksAndIsRecognizedAsTheRTP() throws {
+        try makeInstaller(rtp)
+        let out = folder.appendingPathComponent("out")
+        try ArchiveExtractor.extract(folder.appendingPathComponent("Setup.exe"), to: out)
+        XCTAssertEqual(try Data(contentsOf: out.appendingPathComponent("Graphics/Battlebacks1/Grassland.png")), rtp[0].1)
+        XCTAssertEqual(try Data(contentsOf: out.appendingPathComponent("Audio/BGM/Battle1.ogg")), rtp[1].1)
+        XCTAssertEqual(RTPStore.findRoot(in: out)?.1, .vxace)
+    }
+
+    func testDamagedFileIsReported() throws {
+        try makeInstaller(rtp, brokenHash: true)
+        XCTAssertThrowsError(try ArchiveExtractor.extract(folder.appendingPathComponent("Setup.exe"),
+                                                          to: folder.appendingPathComponent("out")))
+    }
+
+    func testMissingBinIsNamed() throws {
+        try makeInstaller(rtp)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("Setup-1.bin"))
+        XCTAssertThrowsError(try ArchiveExtractor.extract(folder.appendingPathComponent("Setup.exe"),
+                                                          to: folder.appendingPathComponent("out"))) { error in
+            guard case ArchiveExtractor.ExtractError.missingPart(_, "Setup-1.bin") = error else { return XCTFail("\(error)") }
+        }
+    }
+
+    func testPathsOutOfTheFolderAreSkipped() throws {
+        try makeInstaller(rtp + [("{app}\\..\\evil.txt", Data("x".utf8))])
+        try ArchiveExtractor.extract(folder.appendingPathComponent("Setup.exe"), to: folder.appendingPathComponent("out"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("evil.txt").path))
+    }
 }

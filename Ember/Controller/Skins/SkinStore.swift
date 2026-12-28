@@ -55,9 +55,16 @@ final class SkinStore {
         ControllerLayouts.effectiveSkin(current, type: controllerType)
     }
 
+    /// A game controller is connected and the on-screen buttons step
+    /// away for it (Ajustes › Esconder botões com controle).
+    var hidesControls: Bool {
+        ControllerMonitor.shared.connected && AppSettings.hideControlsWithController
+    }
+
     /// The layout of the game screen now (ControllerLayouts has the rules).
     func layout(portrait: Bool, keyboard: Bool = false) -> SkinLayout {
         let context = ControllerContext.current(portrait: portrait, keyboard: keyboard, type: controllerType)
+        if hidesControls { return ControllerLayouts.pictureOnly(in: context) }
         return ControllerLayouts.layout(for: effectiveSkin, in: context)
     }
 
