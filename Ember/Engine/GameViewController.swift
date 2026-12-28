@@ -139,6 +139,7 @@ final class GameViewController: UIViewController {
             _ = SkinStore.shared.portraitFullWidth
             _ = SkinStore.shared.duoSplit
             _ = SkinStore.shared.duoGameBelow
+            _ = ControllerMonitor.shared.connected
         }) { [weak self] in self?.updateViewport() }
     }
 

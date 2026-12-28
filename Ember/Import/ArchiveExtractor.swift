@@ -14,6 +14,10 @@ enum ArchiveExtractor {
         case plainProgram(String)
         /// Packed with Enigma Virtual Box: a virtual file system, not an archive.
         case virtualBox(String)
+        /// An installer kind Ember does not open.
+        case installer(String)
+        /// An installer without one of its .bin files.
+        case missingPart(String, String)
 
         var errorDescription: String? {
             switch self {
@@ -29,6 +33,10 @@ enum ArchiveExtractor {
                 String(localized: "“\(name)” é um programa do Windows, não um jogo compactado. Importe a pasta do jogo, ou um .zip dela.")
             case .virtualBox(let name):
                 String(localized: "“\(name)” foi empacotado com o Enigma Virtual Box, que o Ember ainda não abre. Procure a versão em .zip do jogo, ou extraia no computador com o EnigmaVBUnpacker.")
+            case .installer(let name):
+                String(localized: "“\(name)” é um instalador do Windows que o Ember ainda não abre. Instale no computador e importe a pasta instalada.")
+            case .missingPart(let name, let part):
+                String(localized: "“\(name)” precisa do arquivo “\(part)”, que vem junto dele. Importe o .zip baixado ou a pasta inteira, sem separar os arquivos.")
             }
         }
     }
@@ -40,6 +48,11 @@ enum ArchiveExtractor {
     /// code builds is absolute.)
     static func extract(_ archive: URL, to destination: URL) throws {
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+
+        if archive.pathExtension.lowercased() == "exe", let installer = try InnoSetup(exe: archive) {
+            try installer.extract(to: destination)
+            return
+        }
 
         guard let reader = archive_read_new() else { throw ExtractError.cannotOpen(String(localized: "memória")) }
         defer { archive_read_free(reader) }

@@ -52,6 +52,10 @@ final class ControllerMonitor {
             list.append(Device(id: "keyboard", name: String(localized: "Teclado"), symbol: "keyboard", battery: nil))
         }
         devices = list
+        #if DEBUG
+        // Development aid: EMBER_PAD=1 acts as if one were connected.
+        if ProcessInfo.processInfo.environment["EMBER_PAD"] == "1" { connected = true }
+        #endif
     }
 
     private static func symbol(for controller: GCController) -> String {

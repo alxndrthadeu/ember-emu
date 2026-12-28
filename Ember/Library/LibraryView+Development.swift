@@ -26,6 +26,9 @@ extension LibraryView {
     ///   EMBER_FAKE_CLOUD=1        a local folder stands in for iCloud
     ///   EMBER_DUMP_SCRIPTS=<id>   writes the game's script text to tmp (logs the path)
     func developmentHooks() {
+        if ProcessInfo.processInfo.environment["EMBER_CHECK_SILENT"] != nil {
+            Task { for _ in 0..<4 { print("[ember-audio] silent mode: \(await SilentMode.isOn())"); fflush(stdout) } }
+        }
         let environment = ProcessInfo.processInfo.environment
         if let paths = environment["EMBER_IMPORT"] {
             library.importItems(paths.split(separator: ":").map { URL(fileURLWithPath: String($0)) })
@@ -78,15 +81,40 @@ extension LibraryView {
                 print("[ember-wifi]", WifiTransfer.shared.address ?? "no address")
             }
         }
+        if let id = environment["EMBER_SENDMAC"] {
+            // Sends that game to the first Mac found.
+            showingSendToMac = true
+            GameSender.shared.browse()
+            Task {
+                while GameSender.shared.macs.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
+                if let game = library.games.first(where: { $0.id.hasPrefix(id) }) {
+                    GameSender.shared.send([game], to: GameSender.shared.macs[0])
+                    var last = ""
+                    for _ in 0..<600 {
+                        let now = "\(GameSender.shared.state)"
+                        if now != last { print("[ember-send] \(now)"); last = now }
+                        if case .done = GameSender.shared.state { break }
+                        if case .failed = GameSender.shared.state { break }
+                        try? await Task.sleep(for: .milliseconds(500))
+                    }
+                }
+            }
+        }
+        if let script = environment["EMBER_REMOTE"] {
+            RemoteControllerClient.shared.runDevelopmentScript(script)
+        }
         switch environment["EMBER_SHOW"] {
         case "history": showingHistory = true
         case "controls": showingControls = true
-        case "options", "saves", "gamecontrols":
+        case "options", "saves", "cloud", "gamecontrols":
             let id = environment["EMBER_GAME"]
             optionsFor = library.games.first { id == nil || $0.id == id }
         case "controller": library.chooseController = library.games.first
+        case "remote": RemoteControllerScreen.present()
+        case "sendmac": showingSendToMac = true
         case "import", "computer", "rtp": AppRouter.shared.tab = .importGames
         case "settings", "profiles": AppRouter.shared.tab = .settings
+        case "mac": AppRouter.shared.tab = .mac
         default: break
         }
         guard let id = environment["EMBER_AUTOLAUNCH"],

@@ -24,8 +24,9 @@ struct ControlsOverlay: View {
             // sends text or key taps, whichever the game is reading.)
             let wantsKeyboard = true
             let skinLayout = skins.layout(portrait: portrait, keyboard: wantsKeyboard)
-            // Landscape with a controller in hand: the buttons step away.
-            let hideButtons = !portrait && controllers.connected && AppSettings.hideControlsWithController
+            // A controller in hand: the buttons step away and the game
+            // takes the screen.
+            let hideButtons = skins.hidesControls
             let opacity = (!portrait && skinLayout.translucent) ? AppSettings.landscapeOpacity : 1
 
             ZStack(alignment: .topLeading) {
@@ -53,12 +54,19 @@ struct ControlsOverlay: View {
 
                 // Every skin needs a way to the menu.
                 if hideButtons || !skinLayout.hasMenuButton {
-                    HStack(spacing: 10) {
+                    // In a column in landscape, beside the picture. Where
+                    // it fills the screen (an open Duo), they go faint.
+                    let stack = portrait ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
+                    let overPicture = hideButtons && !layout.onTV && layout.pictureRect.intersects(CGRect(
+                        x: geo.safeAreaInsets.leading + 12, y: geo.safeAreaInsets.top + 8,
+                        width: portrait ? 98 : 44, height: portrait ? 44 : 98))
+                    stack {
                         FloatingMenuButton(action: openMenu)
                         if wantsKeyboard {
                             KeyboardButton(action: session.openKeyboard)
                         }
                     }
+                    .opacity(overPicture ? 0.45 : 1)
                     .padding(.top, geo.safeAreaInsets.top + 8)
                     .padding(.leading, geo.safeAreaInsets.leading + 12)
                 }
@@ -109,6 +117,10 @@ struct ControlsOverlay: View {
             }
         }
         .animation(.spring(response: 0.3), value: toast)
+        .onChange(of: SyncStatus.shared.toast) {
+            // "Save no iCloud" while playing.
+            if let message = SyncStatus.shared.toast { show(message) }
+        }
         .onChange(of: controllers.justConnected) {
             if let name = controllers.justConnected {
                 show(String(localized: "\(name) conectado"))

@@ -2,20 +2,6 @@ import Photos
 import SwiftUI
 import UIKit
 
-/// Settings that outlive a game session.
-enum GameSettings {
-    static let speedSteps = [1, 2, 3, 5]
-
-    static var speed: Int {
-        get { max(1, UserDefaults.standard.integer(forKey: "game.speed")) }
-        set { UserDefaults.standard.set(newValue, forKey: "game.speed") }
-    }
-
-    /// Pushes the saved settings into the engine.
-    static func apply() {
-        mkxp_setFastForwardMultiplier(Int32(speed))
-    }
-}
 
 /// The in-game menu behind the gear: a grid of tiles over the paused
 /// game, as in Manic EMU.
@@ -82,10 +68,10 @@ struct GameMenuView: View {
                         skins.portraitFullWidth.toggle()
                     }
                 }
-                MenuTile(icon: audio.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                MenuTile(icon: audio.audible ? "speaker.wave.2.fill" : "speaker.slash.fill",
                          title: String(localized: "Som"),
-                         value: audio.soundOn ? String(localized: "Ligado") : String(localized: "Desligado")) {
-                    audio.soundOn.toggle()
+                         value: audio.audible ? String(localized: "Ligado") : String(localized: "Desligado")) {
+                    toggleSound()
                 }
                 MenuTile(icon: "gauge.with.dots.needle.67percent", title: String(localized: "Desempenho"),
                          value: performance.enabled ? String(localized: "Ligado") : String(localized: "Desligado"), highlighted: performance.enabled) {
@@ -133,6 +119,13 @@ struct GameMenuView: View {
         .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Follows the silent switch while the menu is open.
+        .task {
+            while !Task.isCancelled {
+                await audio.checkSilentMode()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .sheet(isPresented: $showingTV) {
             TVSheet()
                 .presentationDetents([.height(460), .large])
@@ -182,6 +175,11 @@ struct GameMenuView: View {
             .emberGlass(.regular.interactive(), in: Circle())
             .accessibilityLabel("Voltar ao jogo")
         }
+    }
+
+    private func toggleSound() {
+        audio.toggleAudible()
+        if audio.overSilence { show(String(localized: "Toca até no modo silencioso")) }
     }
 
     private func saveScreenshot() {

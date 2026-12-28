@@ -135,8 +135,10 @@ enum GameImporter {
             if GameFolder.findRoot(in: target) != nil || RTPStore.findRoot(in: target) != nil { return target }
         }
         // Say why, when the only lead was an unusual installer.
-        if let lastError, case ArchiveExtractor.ExtractError.virtualBox = lastError { throw lastError }
-        return nil
+        switch lastError as? ArchiveExtractor.ExtractError {
+        case .none, .plainProgram, .cannotOpen: return nil
+        case .some(let error): throw error
+        }
     }
 
     /// Moves an imported archive to the trash, so it can still be
