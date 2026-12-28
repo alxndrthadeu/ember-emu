@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-11-18
+## [2.0.0] - Unreleased
 
 ### Fixed
 - A background music without a valid file name (a number in its place) no longer stops some RPG Maker XP games after a battle: the map's music plays instead, and the session log tells where it came from. Resuming a save state no longer hides this error silently.
@@ -107,7 +107,7 @@ First release on the App Store.
 - The sample game "A Última Brasa".
 - iOS 17 or later; Portuguese, English and Spanish.
 
-[1.3.0]: https://github.com/alxndrthadeu/ember-emu/compare/v1.2.1...v1.3.0
+[2.0.0]: https://github.com/alxndrthadeu/ember-emu/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/alxndrthadeu/ember-emu/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/alxndrthadeu/ember-emu/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/alxndrthadeu/ember-emu/compare/v1.0.0...v1.1.0

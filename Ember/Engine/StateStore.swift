@@ -44,7 +44,7 @@ enum StateStore {
                 let url = dir.appendingPathComponent(name)
                 let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                     .contentModificationDate ?? .distantPast
-                // JPEG since 1.3; PNG before.
+                // JPEG since 2.0; PNG before.
                 let picture = ["jpg", "png"].lazy
                     .map { dir.appendingPathComponent("\(slot).\($0)") }
                     .first { FileManager.default.fileExists(atPath: $0.path) }

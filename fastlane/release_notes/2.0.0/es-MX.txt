@@ -1,3 +1,5 @@
+• Ember para Mac: tu estantería en el ordenador, cada juego en su propia ventana, con teclado o mando. Necesita macOS 26 y un Mac con chip de Apple.
+• El iPhone se convierte en el mando del Mac: abre la pestaña Mac, elige el juego y juega. También puedes enviar juegos y partidas a un Mac cercano.
 • Partidas en iCloud: las partidas y estados de cada juego van a iCloud en cuanto el juego guarda y vuelven en otro dispositivo con el mismo juego. Si cambian en los dos, se queda la más reciente y la otra va a Backups.
 • Partidas en iCloud de cada juego: mira lado a lado lo que hay en el iPhone y en iCloud, sube o descarga a mano y elige qué juegos se sincronizan solos.
 • Actualiza un juego sin perder nada: importa la versión nueva de un juego de tu estantería y Ember cambia los archivos, manteniendo partidas, estados, portada y controles.
