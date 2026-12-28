@@ -10233,6 +10233,22 @@
         }
       }
     },
+    "Toca até no modo silencioso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plays even in silent mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suena incluso en modo silencio"
+          }
+        }
+      }
+    },
     "Tocar no modo silencioso" : {
       "localizations" : {
         "en" : {

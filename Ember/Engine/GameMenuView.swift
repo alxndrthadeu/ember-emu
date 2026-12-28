@@ -71,7 +71,7 @@ struct GameMenuView: View {
                 MenuTile(icon: audio.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
                          title: String(localized: "Som"),
                          value: audio.soundOn ? String(localized: "Ligado") : String(localized: "Desligado")) {
-                    audio.soundOn.toggle()
+                    toggleSound()
                 }
                 MenuTile(icon: "gauge.with.dots.needle.67percent", title: String(localized: "Desempenho"),
                          value: performance.enabled ? String(localized: "Ligado") : String(localized: "Desligado"), highlighted: performance.enabled) {
@@ -167,6 +167,19 @@ struct GameMenuView: View {
             .buttonStyle(.plain)
             .emberGlass(.regular.interactive(), in: Circle())
             .accessibilityLabel("Voltar ao jogo")
+        }
+    }
+
+    /// Turned on here, the sound comes first: it plays even in silent
+    /// mode. Off is always silent. Until the player touches it, the game
+    /// follows the silent switch.
+    private func toggleSound() {
+        if audio.soundOn {
+            audio.soundOn = false
+        } else {
+            audio.ignoresSilentMode = true
+            audio.soundOn = true
+            show(String(localized: "Toca até no modo silencioso"))
         }
     }
 
