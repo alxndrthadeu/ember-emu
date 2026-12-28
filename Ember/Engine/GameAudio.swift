@@ -29,9 +29,43 @@ final class GameAudio {
 
     /// Play even with the iPhone in silent mode, like a video does. Off:
     /// the game follows the silent switch, like most games.
-    var ignoresSilentMode = UserDefaults.standard.bool(forKey: "settings.playInSilentMode") {
+    var ignoresSilentMode = UserDefaults.standard.bool(forKey: "settings.soundInSilentMode") {
         didSet {
-            UserDefaults.standard.set(ignoresSilentMode, forKey: "settings.playInSilentMode")
+            UserDefaults.standard.set(ignoresSilentMode, forKey: "settings.soundInSilentMode")
+            configureSession()
+        }
+    }
+
+    /// The iPhone is in silent mode, as last checked.
+    private(set) var deviceSilent = false
+
+    /// Turned on in the game's menu during silent mode: sounds over it
+    /// until silent mode ends or the app closes.
+    private(set) var overSilence = false
+
+    /// What the player hears now, which is what the menu shows.
+    var audible: Bool { soundOn && (!deviceSilent || ignoresSilentMode || overSilence) }
+
+    /// The menu's Sound tile: off is always silent; on is always heard,
+    /// in silent mode too.
+    func toggleAudible() {
+        if audible {
+            overSilence = false
+            soundOn = false
+        } else {
+            overSilence = deviceSilent
+            soundOn = true
+        }
+    }
+
+    func checkSilentMode() async {
+        silentModeChanged(to: await SilentMode.isOn())
+    }
+
+    func silentModeChanged(to silent: Bool) {
+        if deviceSilent != silent { deviceSilent = silent }
+        if !silent, overSilence {
+            overSilence = false
             configureSession()
         }
     }
@@ -47,7 +81,7 @@ final class GameAudio {
     /// both follow the silent switch; playback sounds regardless of it.
     func configureSession() {
         let session = AVAudioSession.sharedInstance()
-        if ignoresSilentMode && soundOn {
+        if (ignoresSilentMode || overSilence) && soundOn {
             try? session.setCategory(.playback, mode: .default, options: mixes ? [.mixWithOthers] : [])
         } else if mixes {
             try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])

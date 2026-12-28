@@ -26,6 +26,9 @@ extension LibraryView {
     ///   EMBER_FAKE_CLOUD=1        a local folder stands in for iCloud
     ///   EMBER_DUMP_SCRIPTS=<id>   writes the game's script text to tmp (logs the path)
     func developmentHooks() {
+        if ProcessInfo.processInfo.environment["EMBER_CHECK_SILENT"] != nil {
+            Task { for _ in 0..<4 { print("[ember-audio] silent mode: \(await SilentMode.isOn())"); fflush(stdout) } }
+        }
         let environment = ProcessInfo.processInfo.environment
         if let paths = environment["EMBER_IMPORT"] {
             library.importItems(paths.split(separator: ":").map { URL(fileURLWithPath: String($0)) })

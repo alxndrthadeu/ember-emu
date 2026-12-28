@@ -145,6 +145,7 @@ final class EngineSession {
         mkxp_setActiveRubyVersion(game.rubyVersion)
         EngineConfig.apply(for: game)
         GameAudio.shared.configureSession()
+        Task { await GameAudio.shared.checkSilentMode() }
         // Buttons, on screen and on controllers, follow the game's profile.
         ControlMapper.shared.profile = ProfileStore.shared.profile(for: game)
         PhysicalControllerInput.shared.start()

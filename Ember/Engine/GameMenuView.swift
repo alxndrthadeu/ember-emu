@@ -68,9 +68,9 @@ struct GameMenuView: View {
                         skins.portraitFullWidth.toggle()
                     }
                 }
-                MenuTile(icon: audio.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                MenuTile(icon: audio.audible ? "speaker.wave.2.fill" : "speaker.slash.fill",
                          title: String(localized: "Som"),
-                         value: audio.soundOn ? String(localized: "Ligado") : String(localized: "Desligado")) {
+                         value: audio.audible ? String(localized: "Ligado") : String(localized: "Desligado")) {
                     toggleSound()
                 }
                 MenuTile(icon: "gauge.with.dots.needle.67percent", title: String(localized: "Desempenho"),
@@ -119,6 +119,13 @@ struct GameMenuView: View {
         .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Follows the silent switch while the menu is open.
+        .task {
+            while !Task.isCancelled {
+                await audio.checkSilentMode()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .sheet(isPresented: $showingTV) {
             TVSheet()
                 .presentationDetents([.height(460), .large])
@@ -170,17 +177,9 @@ struct GameMenuView: View {
         }
     }
 
-    /// Turned on here, the sound comes first: it plays even in silent
-    /// mode. Off is always silent. Until the player touches it, the game
-    /// follows the silent switch.
     private func toggleSound() {
-        if audio.soundOn {
-            audio.soundOn = false
-        } else {
-            audio.ignoresSilentMode = true
-            audio.soundOn = true
-            show(String(localized: "Toca até no modo silencioso"))
-        }
+        audio.toggleAudible()
+        if audio.overSilence { show(String(localized: "Toca até no modo silencioso")) }
     }
 
     private func saveScreenshot() {

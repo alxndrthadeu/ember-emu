@@ -508,3 +508,35 @@ final class InnoSetupTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("evil.txt").path))
     }
 }
+
+/// The menu's Sound tile and silent mode.
+@MainActor
+final class SoundInSilentModeTests: XCTestCase {
+    func testTileFollowsSilentModeAndOneTapTurnsSoundOn() {
+        let audio = GameAudio.shared
+        let before = (audio.soundOn, audio.ignoresSilentMode)
+        defer {
+            audio.silentModeChanged(to: false)
+            (audio.soundOn, audio.ignoresSilentMode) = before
+        }
+        audio.soundOn = true
+        audio.ignoresSilentMode = false
+        audio.silentModeChanged(to: false)
+        XCTAssertTrue(audio.audible)
+
+        audio.silentModeChanged(to: true)
+        XCTAssertFalse(audio.audible)
+        audio.toggleAudible()
+        XCTAssertTrue(audio.audible)
+        XCTAssertFalse(audio.ignoresSilentMode, "only for now, not the setting")
+
+        audio.toggleAudible()
+        XCTAssertFalse(audio.audible)
+        audio.silentModeChanged(to: false)
+        XCTAssertFalse(audio.audible, "off stays off")
+
+        audio.toggleAudible()
+        audio.silentModeChanged(to: true)
+        XCTAssertFalse(audio.audible, "back in silent mode, silent again")
+    }
+}

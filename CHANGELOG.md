@@ -27,7 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Resuming an RPG Maker VX game loads its areas.
 
 ### Added
-- "Play in silent mode" (Settings › Audio, or turning the sound on in the in-game menu): the game's sound plays even with the iPhone in silent mode. Off by default.
+- "Play in silent mode" (Settings › Audio, or turning the sound on in the in-game menu, which shows the sound as off in silent mode): the game's sound plays even with the iPhone in silent mode. Off by default.
 - Ember for Mac: a library made for the desk, each game in its own window, Game menu with save states, speed, screenshots and restart (⌘R), settings, the game's panel (⌘I), keyboard and game controllers with each game's controls. English and Spanish too.
 - The iPhone as the Mac's controller: open the Mac tab on the iPhone and pick the game playing on the Mac. Big buttons in landscape, the keyboard and the game menu, with the iPhone's controls for that game. Works nearby without sharing a Wi-Fi network.
 - Send games and their saves from the iPhone to the Mac, nearby.
