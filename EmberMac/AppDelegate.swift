@@ -192,6 +192,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func developmentHooks() {
         let environment = ProcessInfo.processInfo.environment
         if environment["EMBER_INSTALL_DEMO"] != nil { MacLibrary.shared.installDemo() }
+        // EMBER_SHOW=settings opens Settings; EMBER_WINDOW=<seconds>:<name>
+        // writes a picture of the window (see DevelopmentScript).
+        if environment["EMBER_SHOW"] == "settings" { showSettings(nil) }
+        if let parts = environment["EMBER_WINDOW"]?.split(separator: ":"), parts.count == 2, let seconds = Double(parts[0]) {
+            Task {
+                try? await Task.sleep(for: .seconds(seconds))
+                DevelopmentScript.captureWindow(String(parts[1]))
+            }
+        }
         // EMBER_PLAY=1 opens the first game; EMBER_PLAY=<start of an id>, that one.
         if let wanted = environment["EMBER_PLAY"],
            let game = MacLibrary.shared.games.first(where: { wanted == "1" || $0.id.hasPrefix(wanted) }) {
