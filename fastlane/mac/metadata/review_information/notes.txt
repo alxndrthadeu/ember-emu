@@ -1,0 +1,11 @@
+Ember is a player for games made with RPG Maker XP, VX and VX Ace (it runs the game's Ruby scripts with the open-source mkxp-z engine, under guideline 4.7). It ships with no commercial games and no RPG Maker runtime files; users import games they own.
+
+To test right away, the app includes a small original game we made, "A Última Brasa" (The Last Ember):
+1. On the empty library, choose the sample game. It appears on the shelf.
+2. Open it: the game runs in its own window. Press Return on "New game".
+3. Walk with the arrow keys. Stand next to the cat by the campfire and press Return to talk. Press Esc to open the game's menu.
+4. The Game menu in the menu bar has save states, speed, screenshots and restart.
+
+Optional, with Ember 2.0 on an iPhone nearby: with the game open on the Mac, open the Mac tab on the iPhone and tap Control to use the iPhone as the controller. This uses the local network only, no internet service.
+
+Saves sync through the user's own iCloud Drive. No account or sign-in is needed.

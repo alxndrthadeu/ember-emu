@@ -1,0 +1,29 @@
+Ember plays classic role-playing games made with RPG Maker XP, VX and VX Ace on your Mac. Import a game, double-click it, and play. No setup.
+
+BRING YOUR GAMES
+• Import .zip, .rar, .7z, self-extracting .exe or the game folder, or drop them on the window.
+• Send games and their saves from Ember on your iPhone, nearby, without a cable.
+• Many games rely on the RPG Maker RTP: import it once, even straight from the official installer, and every game of that version uses it.
+
+PLAY YOUR WAY
+• Each game opens in its own window, or in full screen.
+• Keyboard, or Bluetooth and USB controllers, with controls for each game.
+• Your iPhone as the controller: open a game on the Mac, tap Control on the iPhone, and play with big buttons.
+• Up to 5x speed, image filters and screenshots.
+
+NEVER LOSE PROGRESS
+• Save states from the Game menu, besides the game's own saves.
+• Saves sync through your iCloud: start on iPhone and continue on Mac. If a save changes on both, the newest stays and the other is kept in Backups.
+• The game's own saves keep their original format, so you can export them or bring saves from elsewhere.
+
+MADE WITH CARE
+• MIDI music.
+• A shelf with covers and what you played last.
+• English, Portuguese and Spanish.
+• Includes The Last Ember, a tiny original game to try right away.
+
+Requires a Mac with Apple silicon and macOS 26 or later. The iPhone features need Ember 2.0 or later on the iPhone.
+
+Ember does not include commercial games or the RPG Maker RTP. Play games you own or games their authors share for free.
+
+Ember is free software (GPL-3.0) and contains a modified version of mkxp-z-apple-mobile. Source code and licenses: github.com/alxndrthadeu/ember-emu. RPG Maker is a trademark of its respective owners; Ember is not affiliated with them.

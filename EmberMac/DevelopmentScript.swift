@@ -8,6 +8,7 @@ import AppKit
 ///   save:<slot>, load:<slot>                   a save state
 ///   cover, shot                                cover or screenshot
 ///   restart                                    the game from its title
+///   window:<name>                              the window as <name>.png
 ///   quit                                       ends the game
 @MainActor
 enum DevelopmentScript {
@@ -21,6 +22,23 @@ enum DevelopmentScript {
                 perform(parts[1], argument: parts.count > 2 ? parts[2] : nil)
             }
         }
+    }
+
+    /// Writes this app's own window to
+    /// tmp/<name>.png in its container, for scripts/mac-screenshots.sh.
+    /// An app may picture its own windows without the screen recording
+    /// permission, but only through a call the SDK no longer declares.
+    static func captureWindow(_ name: String) {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
+              let window = NSApp.windows.filter({ $0.isVisible && $0.level == .normal })
+                .max(by: { $0.frame.width < $1.frame.width }) else { return }
+        let capture = unsafeBitCast(symbol, to: Capture.self)
+        // Only this window (8), at full resolution, without its shadow (1 | 8).
+        guard let image = capture(.null, 8, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue() else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".png")
+        try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
+        print("[ember-script] window \(url.path)")
     }
 
     private static func perform(_ action: String, argument: String?) {
@@ -41,6 +59,8 @@ enum DevelopmentScript {
             EngineSession.shared.saveCover()
         case "shot":
             EngineSession.shared.saveScreenshot { print("[ember-script] shot \($0?.path ?? "failed")") }
+        case "window":
+            captureWindow(argument ?? "window")
         case "restart":
             EngineSession.shared.restart()
             print("[ember-script] restart")

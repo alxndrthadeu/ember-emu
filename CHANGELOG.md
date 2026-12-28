@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-28
 
 ### Fixed
 - The official RPG Maker RTP downloads can be imported as they come: Ember opens their Windows installer (Inno Setup: Setup.exe with Setup-1.bin), inside the .zip or as a folder. Before, the VX Ace RTP was refused as "not a game".

@@ -28,3 +28,4 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/test_output/
 *.p8
+/marketing/mac-store/

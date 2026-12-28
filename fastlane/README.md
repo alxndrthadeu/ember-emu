@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Archive and export an App Store build into build/fastlane
 
+### ios verify
+
+```sh
+[bundle exec] fastlane ios verify
+```
+
+Checks (translations, syntax, changelog, credentials) and unit tests
+
 ### ios beta
 
 ```sh
@@ -38,6 +46,35 @@ Build and send to TestFlight
 ```
 
 Build, upload to the App Store with this version's notes, and submit for review
+
+----
+
+
+## Mac
+
+### mac build
+
+```sh
+[bundle exec] fastlane mac build
+```
+
+Archive and export the Mac App Store package into build/fastlane
+
+### mac store
+
+```sh
+[bundle exec] fastlane mac store
+```
+
+Send only the Mac texts and screenshots (fastlane/mac), without a build or a review
+
+### mac release
+
+```sh
+[bundle exec] fastlane mac release
+```
+
+Build Ember for Mac, upload it with its texts and screenshots, and submit for review
 
 ----
 

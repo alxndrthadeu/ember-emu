@@ -5,6 +5,9 @@
 #   fastlane beta                   build and send to TestFlight
 #   fastlane release                build, upload with "What's New", submit for review
 #   fastlane release submit:false   upload without submitting
+#   fastlane mac build              archive and export the Mac App Store .pkg
+#   fastlane mac release            the same as release, for Ember for Mac
+#   fastlane mac store              only the Mac texts and screenshots, as a draft
 #
 # The engine must be built for iphoneos first (README). Credentials live
 # outside the repository: an App Store Connect API key, set in
@@ -38,8 +41,7 @@ platform :ios do
 
   desc "Checks (translations, syntax, changelog, credentials) and unit tests"
   lane :verify do
-    sh("cd '#{ROOT}' && scripts/check.sh")
-    sh("cd '#{ROOT}' && scripts/test.sh")
+    verify_checks
   end
 
   desc "Build and send to TestFlight"
@@ -67,7 +69,8 @@ platform :ios do
       metadata_path: release_notes_folder,
       skip_app_version_update: false,
       submit_for_review: submit,
-      automatic_release: true,
+      # Released by hand, together with the Mac app.
+      automatic_release: false,
       run_precheck_before_submit: false,
       precheck_include_in_app_purchases: false,
       force: true,
@@ -78,7 +81,72 @@ platform :ios do
   end
 end
 
+platform :mac do
+  desc "Archive and export the Mac App Store package into build/fastlane"
+  lane :build do
+    sh("cd '#{ROOT}' && xcodegen generate")
+    build_mac_app(
+      project: File.join(ROOT, "Ember.xcodeproj"),
+      scheme: "EmberMac",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: File.join(ROOT, "build/fastlane"),
+      output_name: "EmberMac-#{version_string}-#{build_number}",
+      archive_path: File.join(ROOT, "build/fastlane/EmberMac-#{version_string}-#{build_number}.xcarchive"),
+      xcargs: signing_args,
+      export_team_id: team_id,
+      clean: true
+    )
+  end
+
+  desc "Send only the Mac texts and screenshots (fastlane/mac), without a build or a review"
+  lane :store do
+    upload_to_app_store(**mac_store_options, skip_binary_upload: true, submit_for_review: false)
+  end
+
+  desc "Build Ember for Mac, upload it with its texts and screenshots, and submit for review"
+  lane :release do |options|
+    submit = options.fetch(:submit, true)
+    ensure_releasable
+    verify_checks
+    build
+    upload_to_app_store(
+      **mac_store_options,
+      pkg: lane_context[SharedValues::PKG_OUTPUT_PATH],
+      submit_for_review: submit,
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
+    )
+    UI.success("Ember for Mac #{version_string} (#{build_number}) uploaded#{submit ? ' and submitted for review' : ''}.")
+  end
+end
+
 # MARK: Helpers
+
+# Ember for Mac's page: texts in fastlane/mac/metadata (in git), pictures
+# in marketing/mac-store (made by scripts/mac-screenshots.sh, not in git).
+def mac_store_options
+  shots = File.join(ROOT, "marketing/mac-store")
+  {
+    api_key: api_key,
+    platform: "osx",
+    app_version: version_string,
+    metadata_path: File.join(ROOT, "fastlane/mac/metadata"),
+    screenshots_path: shots,
+    skip_screenshots: Dir[File.join(shots, "*/*.png")].empty?,
+    overwrite_screenshots: true,
+    # iPhone and Mac go out on the same day: released by hand, once
+    # both are approved.
+    automatic_release: false,
+    run_precheck_before_submit: false,
+    precheck_include_in_app_purchases: false,
+    force: true
+  }
+end
+
+def verify_checks
+  sh("cd '#{ROOT}' && scripts/check.sh")
+  sh("cd '#{ROOT}' && scripts/test.sh")
+end
 
 def version_string
   File.read(File.join(ROOT, "project.yml"))[/MARKETING_VERSION:\s*"?([0-9.]+)"?/, 1]
